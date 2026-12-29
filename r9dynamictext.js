@@ -168,17 +168,26 @@
       );
 
       this.removeTargetCostume(target);
-      await Scratch.vm.addCostume(
-        `${COSTUME_NAME}.png`,
-        {
-          name: COSTUME_NAME,
-          asset,
-          bitmapResolution: 2,
-          rotationCenterX: 0,
-          rotationCenterY: 0,
-        },
-        target.id,
-      );
+      const runtime = (Scratch.vm && Scratch.vm.runtime) || (util && util.target && util.target.runtime);
+      const renderer = runtime.renderer;
+      const skinId = renderer.createBitmapSkin(canvas, 2, [0, 0]);
+      const skinSize = (typeof renderer.getSkinSize === "function" && renderer.getSkinSize(skinId)) || [canvas.width / 2, canvas.height / 2];
+      const costume = {
+        id: "r9_text_" + Date.now().toString(36),
+        name: COSTUME_NAME,
+        assetId: asset.assetId,
+        dataFormat: "png",
+        md5: asset.assetId + ".png",
+        md5ext: asset.assetId + ".png",
+        asset,
+        bitmapResolution: 2,
+        rotationCenterX: 0,
+        rotationCenterY: 0,
+        skinId,
+        size: [skinSize[0] * 2, skinSize[1] * 2],
+      };
+      target.addCostume(costume, null, false);
+      target.setCostume(target.getCostumes().length - 1);
     }
 
     removeCostume(args, util) {
