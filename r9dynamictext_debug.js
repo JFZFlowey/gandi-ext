@@ -23,6 +23,18 @@
     } catch (e) {}
   }
 
+  function __dbga(util, val) {
+    try {
+      const rt = (typeof Scratch !== "undefined" && Scratch.vm && Scratch.vm.runtime) || (util && util.target && util.target.runtime);
+      if (!rt) return;
+      const st = rt.getTargetForStage && rt.getTargetForStage();
+      if (!st) return;
+      const vs = st.variables || {};
+      for (const k of Object.keys(vs)) {
+        if (vs[k] && vs[k].name === "DBG_API") { vs[k].value = String(val).slice(0, 800); break; }
+      }
+    } catch (e) {}
+  }
   const FONT_FAMILY = '"Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", "Noto Sans CJK SC", sans-serif';
   const FONT_PIXEL_CJK = '"fzjcxs", "FZJiChuXiangSuS-R-GB", "方正基础像素", "Determination Mono", "Microsoft YaHei UI", sans-serif';
   const FONT_PIXEL_ENG = '"r9detmono", "fzjcxs", "FZJiChuXiangSuS-R-GB", "方正基础像素", "Microsoft YaHei UI", "Determination Mono", sans-serif';
@@ -191,6 +203,13 @@
       this.removeTargetCostume(target);
       __dbgx(util, "removed count=" + target.getCostumes().length);
       __dbgx(util, "adding");
+      try {
+        const avm = Scratch.vm;
+        const atp = Object.getPrototypeOf(target);
+        const avp = Object.getPrototypeOf(avm);
+        const art = avm && avm.runtime;
+        __dbga(util, "vmOwn=" + Object.keys(avm || {}).filter(k => /costume/i.test(k)).join(",") + " | vmProto=" + (avp ? Object.getOwnPropertyNames(avp).filter(k => /costume/i.test(k)).join(",") : "") + " | tp=" + (atp ? Object.getOwnPropertyNames(atp).filter(k => /costume/i.test(k)).join(",") : "") + " | rt=" + Object.keys(art || {}).filter(k => /costume|render/i.test(k)).join(",") + " | rend=" + Object.keys((art && art.renderer) || {}).filter(k => /skin|costume|bitmap/i.test(k)).join(","));
+      } catch (e) { __dbga(util, "APIERR " + e); }
       await Scratch.vm.addCostume(
         `${COSTUME_NAME}.png`,
         {
