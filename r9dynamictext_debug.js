@@ -210,17 +210,28 @@
         const art = avm && avm.runtime;
         __dbga(util, "vmOwn=" + Object.keys(avm || {}).filter(k => /costume/i.test(k)).join(",") + " | vmProto=" + (avp ? Object.getOwnPropertyNames(avp).filter(k => /costume/i.test(k)).join(",") : "") + " | tp=" + (atp ? Object.getOwnPropertyNames(atp).filter(k => /costume/i.test(k)).join(",") : "") + " | rt=" + Object.keys(art || {}).filter(k => /costume|render/i.test(k)).join(",") + " | rend=" + Object.keys((art && art.renderer) || {}).filter(k => /skin|costume|bitmap/i.test(k)).join(","));
       } catch (e) { __dbga(util, "APIERR " + e); }
-      await Scratch.vm.addCostume(
-        `${COSTUME_NAME}.png`,
-        {
-          name: COSTUME_NAME,
-          asset,
-          bitmapResolution: 2,
-          rotationCenterX: 0,
-          rotationCenterY: 0,
-        },
-        target.id,
-      );
+      const __rt = (Scratch.vm && Scratch.vm.runtime) || (util && util.target && util.target.runtime);
+      const __renderer = __rt && __rt.renderer;
+      __dbgx(util, "pre-skin renderer=" + (!!__renderer) + " create=" + (__renderer && typeof __renderer.createBitmapSkin));
+      const __skinId = __renderer.createBitmapSkin(canvas, 2, [0, 0]);
+      __dbgx(util, "skinId=" + __skinId);
+      const __rs = (typeof __renderer.getSkinSize === "function" && __renderer.getSkinSize(__skinId)) || [Math.ceil(canvas.width / 2), Math.ceil(canvas.height / 2)];
+      const __costume = {
+        id: "r9_text_" + Date.now().toString(36),
+        name: COSTUME_NAME,
+        assetId: asset.assetId,
+        dataFormat: "png",
+        md5: asset.assetId + ".png",
+        md5ext: asset.assetId + ".png",
+        asset,
+        bitmapResolution: 2,
+        rotationCenterX: 0,
+        rotationCenterY: 0,
+        skinId: __skinId,
+        size: [__rs[0] * 2, __rs[1] * 2],
+      };
+      target.addCostume(__costume, null, false);
+      target.setCostume(target.getCostumes().length - 1);
       __dbgx(util, "added count=" + target.getCostumes().length + " current=" + target.currentCostume);
       } catch (err) {
         __dbgx(util, "ERR " + (err && (err.stack || err.message) || err));
